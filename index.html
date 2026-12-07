@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diario gasolio</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#11181E">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF0EC;--card:#fff;--ink:#16222B;--mut:#5B6770;--line:#D5DAD3;--acc:#F2B705;--on-acc:#16222B;--camion:#1F5FA8;--auto:#2E8B57;--bad:#B3261E;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11181E;--card:#1A242C;--ink:#EDF1F3;--mut:#9AA7B0;--line:#2B3842;--camion:#6AA6E8;--auto:#5CC48D;--bad:#F2877F;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11181E;--card:#1A242C;--ink:#EDF1F3;--mut:#9AA7B0;--line:#2B3842;--camion:#6AA6E8;--auto:#5CC48D;--bad:#F2877F;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.4 Barlow,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:25px;margin:0;font-weight:700}
+h2{font-size:18px;margin:0 0 10px;font-weight:700}
+.head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 14px}
+.go{min-height:48px;padding:0 16px;border:0;border-radius:10px;background:var(--acc);color:var(--on-acc);font:inherit;font-weight:700;cursor:pointer}
+.back{min-height:48px;padding:0 14px;border:2px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;min-height:48px;border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg.small button{min-height:40px;font-size:16px}
+.nav{display:flex;align-items:center;justify-content:space-between;margin:12px 0}
+.nav button{width:48px;height:48px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);font-size:24px;cursor:pointer}
+.nav strong{font-size:21px}
+.plabel{margin:12px 0;font-size:21px;font-weight:700}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-top:14px}
+.nums div{border-top:4px solid var(--acc);padding-top:6px}
+.nums b{display:block;font-size:22px;line-height:1.15}
+.nums span{color:var(--mut);font-size:14px}
+.split{margin-top:10px;color:var(--mut);font-size:16px}
+.split b{color:var(--ink)}
+.cons{margin-top:10px}
+.cons div{padding:8px 0;border-top:1px solid var(--line);font-size:16px}
+.cons small{color:var(--mut);font-size:15px}
+.cons .sm{color:var(--mut);font-size:15px}
+label{display:block;margin:12px 0 4px;color:var(--mut);font-size:15px}
+input{width:100%;min-height:50px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:19px;padding:6px 12px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tot{margin:14px 0 4px;font-size:20px;font-weight:700}
+.save{width:100%;min-height:56px;border:0;border-radius:12px;background:var(--acc);color:var(--on-acc);font:inherit;font-size:19px;font-weight:700;cursor:pointer;margin-top:10px}
+.note{color:var(--mut);font-size:15px;margin:0 0 4px}
+.msg{min-height:22px;margin:8px 0 0;font-size:15px;color:var(--mut)}
+.msg.err{color:var(--bad)}
+.row{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.dot{width:10px;align-self:stretch;border-radius:5px;flex:none}
+.dot.camion{background:var(--camion)}.dot.auto{background:var(--auto)}
+.row .info{flex:1;min-width:0}
+.row .info b{font-size:18px}
+.row .info small b{font-size:inherit;color:var(--ink)}
+.row .info small{display:block;color:var(--mut);font-size:15px}
+.del{min-height:44px;padding:0 12px;border:2px solid var(--line);border-radius:10px;background:transparent;color:var(--mut);font:inherit;font-size:15px;cursor:pointer}
+.del.arm{border-color:var(--bad);color:var(--bad);font-weight:700}
+.ask{display:flex;flex-direction:column;align-items:flex-end;gap:4px;color:var(--bad);font-size:15px;font-weight:700}
+.ask div{display:flex;gap:6px}
+.act{position:relative;flex:none}
+.dots{width:48px;height:48px;border:0;border-radius:10px;background:transparent;color:var(--mut);font-size:26px;line-height:1;cursor:pointer}
+.menu{position:absolute;right:0;top:100%;z-index:5;min-width:150px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.18);overflow:hidden}
+.menu button{display:block;width:100%;min-height:50px;padding:0 16px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.menu button:first-child{border-top:0}
+.menu button.rm{color:var(--bad)}
+.mrow{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;min-height:48px;align-items:center;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer;padding:6px 0}
+.mrow:first-of-type{border-top:0}
+.mrow .lab{grid-column:1;grid-row:1}
+.mrow .eu{grid-column:2;grid-row:1;text-align:right}
+.mrow .avg{grid-column:1 / -1;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.mrow .avg small{color:var(--mut);font-size:15px}
+.mrow .lit{color:var(--ink);font-size:17px;text-align:right}
+.mrow .kmv{color:var(--ink);font-size:17px}
+.mrow .sub{grid-column:1 / -1;color:var(--mut);font-size:15px}
+.mrow.zero{color:var(--mut)}
+.empty{color:var(--mut);margin:6px 0}
+
+.hb{display:flex;gap:8px}
+.go.wide{display:block;width:100%;min-height:56px;font-size:19px;margin:0 0 14px}
+#gb{padding:0 14px;font-size:22px}
+.big2{display:block;width:100%;min-height:56px;margin:0 0 10px;border:2px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:19px;font-weight:700;text-align:left;padding:0 16px;cursor:pointer}
+textarea{width:100%;margin-top:10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;padding:8px}
+.pt{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0 14px}
+.pt th,.pt td{border-bottom:1px solid var(--line);padding:6px;text-align:left}
+.pt .r{text-align:right}
+.pt .tt td{font-weight:700;border-top:2px solid var(--ink)}
+#pbody,#rbody{overflow-x:auto}
+.kc{margin:10px 0}
+.warn{color:var(--bad);font-weight:700}
+.seg .bl{background:#1F5FA8;color:#fff;border-color:#1F5FA8}
+.seg .bd{background:#B3261E;color:#fff;border-color:#B3261E;margin-left:14px}
+@page pm{size:A4 landscape;margin:12mm}
+@page py{size:A4 portrait;margin:12mm}
+.pm{page:pm}.py{page:py}
+@media print{.noprint{display:none!important}:root{--bg:#fff!important;--card:#fff!important;--ink:#000!important;--mut:#444!important;--line:#bbb!important}.card{border:0;padding:0}body{background:#fff}}
+</style>
+</head>
+<body>
+<main>
+
+<section id="home">
+  <div class="head">
+    <h1>Diario gasolio</h1>
+    <button class="back" id="gb" aria-label="Impostazioni">⚙</button>
+  </div>
+  <button class="go wide" id="go">Inserimento dati</button>
+  <div class="card">
+    <div class="seg" id="fv" role="group" aria-label="Mezzo da mostrare"></div>
+    <div class="nav" id="nav">
+      <button id="prev" aria-label="Periodo precedente">‹</button>
+      <strong id="plabel"></strong>
+      <button id="next" aria-label="Periodo successivo">›</button>
+    </div>
+    <div class="plabel" id="plall" style="display:none">Tutti gli anni</div>
+    <div class="seg small" id="mode" role="group" aria-label="Mese, anno o tutti gli anni"></div>
+    <div class="nums">
+      <div><b id="nl">0</b><span>litri</span></div>
+      <div><b id="ne">0 €</b><span>spesa</span></div>
+      <div><b id="np">–</b><span>€/litro medio</span></div>
+    </div>
+    <div class="split" id="split"></div>
+    <div class="cons" id="cons"></div>
+  </div>
+  <div class="card">
+    <h2 id="lh">Rifornimenti</h2>
+    <div id="list"></div>
+  </div>
+</section>
+
+<section id="entry" style="display:none">
+  <div class="head">
+    <h1 id="et">Inserimento dati</h1>
+    <button class="back" id="back">‹ Indietro</button>
+  </div>
+  <div class="card">
+    <h2 id="eh">Nuovo rifornimento</h2>
+    <div class="seg" id="fveh" role="group" aria-label="Mezzo"></div>
+    <div id="wa" style="display:none">
+      <label for="na">Quale auto (facoltativo)</label>
+      <input id="na" list="dla" maxlength="40" placeholder="Marca o modello" autocomplete="off">
+    </div>
+    <label>Distributore</label>
+    <div class="seg small" id="fst" role="group" aria-label="Distributore"></div>
+    <div id="wg"><label>Pagamento Esso</label><div class="seg small" id="fg"></div></div>
+    <div id="wd" style="display:none">
+      <label for="nd">Dove ti rifornisci (facoltativo)</label>
+      <input id="nd" list="dld" maxlength="40" placeholder="Nome del distributore" autocomplete="off">
+    </div>
+    <datalist id="dla"></datalist>
+    <datalist id="dld"></datalist>
+    <label for="d">Data</label>
+    <input type="date" id="d">
+    <div class="two">
+      <div><label for="l">Litri</label><input id="l" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+      <div><label for="p">Importo pagato (€)</label><input id="p" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+    </div>
+    <div class="tot" id="tot">Prezzo al litro: –</div>
+    <button class="save" id="save">Salva rifornimento</button>
+    <button class="back" id="cancel" style="display:none;width:100%;margin-top:10px">Annulla</button>
+    <p class="msg" id="msg" role="status"></p>
+  </div>
+  <div class="card" id="kmcard">
+    <h2>Chilometri del camion</h2>
+    <p class="note">Una volta al mese, a fine mese.</p>
+    <label for="km">Mese</label>
+    <input type="month" id="km">
+    <label for="kc">Km del mese</label>
+    <input id="kc" inputmode="numeric" placeholder="0" autocomplete="off">
+    <button class="save" id="savekm">Salva chilometri</button>
+  </div>
+</section>
+
+<section id="gear" style="display:none">
+  <div class="head"><h1>Impostazioni</h1><button class="back" id="gx">‹ Indietro</button></div>
+  <div class="card">
+    <button class="big2" id="g1" type="button">Backup e ripristino</button>
+    <button class="big2" id="g2" type="button">Resoconto distributori</button>
+    <button class="big2" id="g3" type="button">Stampa / PDF</button>
+  </div>
+</section>
+
+<section id="bk" style="display:none">
+  <div class="head"><h1>Backup</h1><button class="back" id="bkb">‹ Indietro</button></div>
+  <div class="card">
+    <h2>Copia dati</h2>
+    <p class="note" id="bkd"></p>
+    <button class="save" id="bkcopy" type="button">Copia dati</button>
+    <textarea id="bt" readonly rows="3" aria-label="Testo del backup"></textarea>
+    <p class="msg" id="bkm" role="status"></p>
+  </div>
+  <div class="card">
+    <h2>Ripristina</h2>
+    <p class="note">Incolla qui il testo copiato.</p>
+    <textarea id="rt" rows="3" aria-label="Testo da ripristinare"></textarea>
+    <button class="save" id="rsb" type="button">Ripristina</button>
+    <p class="msg" id="rsm" role="status"></p>
+    <div id="rsc"></div>
+  </div>
+</section>
+
+<section id="rep" style="display:none">
+  <div class="head"><h1>Distributori</h1><button class="back" id="repb">‹ Indietro</button></div>
+  <div class="card"><div id="rctl"></div><div id="rbody"></div></div>
+</section>
+
+<section id="prt" style="display:none">
+  <div class="head noprint"><h1>Stampa / PDF</h1><button class="back" id="prtb">‹ Indietro</button></div>
+  <div class="card noprint">
+    <div id="pctl"></div>
+    <button class="save" id="pbtn" type="button">Stampa</button>
+    <p class="note">Nella finestra di stampa scegli “Salva come PDF” come destinazione.</p>
+  </div>
+  <div class="card" id="pbody"></div>
+</section>
+
+</main>
+
+<script>
+var KEY = 'gasolio-v1', KMKEY = 'gasolio-km-v1';
+var data = [], kms = {};
+try { data = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { data = []; }
+try { kms = JSON.parse(localStorage.getItem(KMKEY) || '{}'); } catch (e) { kms = {}; }
+function persist() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
+function persistKm() { try { localStorage.setItem(KMKEY, JSON.stringify(kms)); } catch (e) {} }
+
+var VEH = { camion: 'Camion', auto: 'Auto' };
+var STS = ['Esso', 'Q8', 'Bandiera bianca'];
+var MESI = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+var now = new Date();
+var st = { filter: 'all', mode: 'm', y: now.getFullYear(), m: now.getMonth(), fv: 'camion', fs: 'Esso', fg: 'EdenRed', armed: null, menu: null, edit: null };
+
+var nf = new Intl.NumberFormat('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+var nl = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 2 });
+var np = new Intl.NumberFormat('it-IT', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+function eur(v) { return nf.format(v) + ' €'; }
+function num(s) { return parseFloat(String(s).replace(',', '.')); }
+function kmNum(s) { return parseFloat(String(s).replace(/[.\s]/g, '').replace(',', '.')); }
+function $(id) { return document.getElementById(id); }
+function pad(n) { return String(n).padStart(2, '0'); }
+function today() { var t = new Date(); return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); }
+function fmtDate(s) { var a = s.split('-'); return a[2] + '/' + a[1] + '/' + a[0]; }
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function show(v) {
+  ['home', 'entry', 'gear', 'bk', 'rep', 'prt'].forEach(function (id) { $(id).style.display = id === v ? '' : 'none'; });
+  window.scrollTo(0, 0);
+}
+
+function seg(el, items, cur, cb) {
+  el.innerHTML = '';
+  items.forEach(function (it) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = it[1];
+    if (it[0] === cur) b.className = 'on';
+    b.setAttribute('aria-pressed', it[0] === cur ? 'true' : 'false');
+    b.onclick = function () { cb(it[0]); };
+    el.appendChild(b);
+  });
+}
+
+function sums(list) {
+  var l = 0, c = 0;
+  list.forEach(function (e) { l += e.l; c += e.l * e.p; });
+  return { l: l, c: c, p: l > 0 ? c / l : 0 };
+}
+function truckMonth(ym) {
+  return sums(data.filter(function (e) { return e.v === 'camion' && e.d.slice(0, 7) === ym; }));
+}
+function kmLine(km, l, c) {
+  return nl.format(km) + ' km - ' + nl.format(km / l) + ' km/L - ' + nf.format(c / km) + ' €/km';
+}
+// Km del camion sui soli mesi che hanno sia km sia rifornimenti (prefix: '2026' oppure '' per tutti gli anni)
+function kmAgg(prefix) {
+  var km = 0, l = 0, c = 0;
+  Object.keys(kms).forEach(function (k) {
+    var a = k.split('|');
+    if (a[1] !== 'camion' || a[0].indexOf(prefix) !== 0 || !(kms[k] > 0)) return;
+    var x = truckMonth(a[0]);
+    if (!(x.l > 0)) return;
+    km += kms[k]; l += x.l; c += x.c;
+  });
+  return { km: km, l: l, c: c };
+}
+
+function kmParts(prefix) {
+  var tot = 0;
+  Object.keys(kms).forEach(function (k) {
+    var a = k.split('|');
+    if (a[1] === 'camion' && a[0].indexOf(prefix) === 0 && kms[k] > 0) tot += kms[k];
+  });
+  if (!(tot > 0)) return null;
+  var g = kmAgg(prefix), rest = '';
+  if (g.km > 0) rest = '- ' + nl.format(g.km / g.l) + '\u00a0km/L - ' + nf.format(g.c / g.km) + '\u00a0\u20ac/km';
+  return { km: nl.format(tot) + '\u00a0km', rest: rest };
+}
+function kmText(prefix) {
+  var p = kmParts(prefix);
+  return p ? p.km + (p.rest ? ' ' + p.rest : '') : '';
+}
+
+function consHtml(ym, yy) {
+  if (st.filter === 'auto') return '';
+  if (st.mode === 'm') {
+    var x = truckMonth(ym), km = kms[ym + '|camion'] || 0;
+    if (km > 0) {
+      return '<div><b>Camion ' + nl.format(km) + '\u00a0km</b>' + (x.l > 0 ? ' <span class="sm">- ' + nl.format(km / x.l) + '\u00a0km/L - ' + nf.format(x.c / km) + '\u00a0\u20ac/km</span>' : '') + '</div>';
+    }
+    return x.l > 0 ? '<div><b>Camion</b> <small>km del mese non inseriti</small></div>' : '';
+  }
+  var p = kmParts(st.mode === 'y' ? yy : '');
+  if (!p) return '';
+  return '<div><b>Camion ' + p.km + '</b>' + (p.rest ? ' <span class="sm">' + p.rest + '</span>' : '') + '</div>';
+}
+
+function kmSub(km, l, c) {
+  var main = '<span class="kmv">' + nl.format(km) + '\u00a0km</span>';
+  return l > 0 ? main + ' - ' + nl.format(km / l) + '\u00a0km/L - ' + nf.format(c / km) + '\u00a0\u20ac/km' : main;
+}
+
+function fillList(id, key) {
+  var seen = {}, h = '';
+  data.forEach(function (e) {
+    var v = e[key];
+    if (v && !seen[v]) { seen[v] = 1; h += '<option value="' + esc(v) + '">'; }
+  });
+  $(id).innerHTML = h;
+}
+
+function mrow(label, x, sub, fn) {
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'mrow' + (x.l === 0 ? ' zero' : '');
+  var lines = (sub || []).slice(), avg = x.l ? lines.pop() : '';
+  b.innerHTML = '<span class="lab">' + label + '</span><span class="eu">' + (x.l ? eur(x.c) : '–') + '</span>' +
+    lines.map(function (t) { return '<small class="sub">' + t + '</small>'; }).join('') +
+    (x.l ? '<span class="avg"><small>' + avg + '</small><span class="lit">' + nl.format(x.l) + ' L</span></span>' : '');
+  b.onclick = fn;
+  return b;
+}
+
+function render() {
+  seg($('fv'), [['all', 'Tutti'], ['camion', 'Camion'], ['auto', 'Auto']], st.filter, function (v) { st.filter = v; st.armed = null; st.menu = null; render(); });
+  seg($('mode'), [['m', 'Mese'], ['y', 'Anno'], ['a', 'Tutti gli anni']], st.mode, function (v) { st.mode = v; st.armed = null; st.menu = null; render(); });
+  seg($('fveh'), [['camion', 'Camion'], ['auto', 'Auto']], st.fv, function (v) { st.fv = v; render(); });
+  seg($('fst'), STS.map(function (s) { return [s, s]; }), st.fs, function (v) { st.fs = v; render(); });
+  $('wa').style.display = st.fv === 'auto' ? '' : 'none';
+  $('wd').style.display = st.fs === 'Bandiera bianca' ? '' : 'none';
+  $('wg').style.display = st.fs === 'Esso' ? '' : 'none';
+  seg($('fg'), [['EdenRed', 'EdenRed'], ['Itasoil', 'Itasoil']], st.fg, function (v) { st.fg = v; render(); });
+  fillList('dla', 'n');
+  fillList('dld', 'w');
+
+  var ym = st.y + '-' + pad(st.m + 1), yy = String(st.y);
+  $('nav').style.display = st.mode === 'a' ? 'none' : '';
+  $('plall').style.display = st.mode === 'a' ? '' : 'none';
+  $('plabel').textContent = st.mode === 'm' ? MESI[st.m] + ' ' + st.y : 'Anno ' + st.y;
+
+  var scoped = data.filter(function (e) { return st.filter === 'all' || e.v === st.filter; });
+  var inP = function (e) { return st.mode === 'a' || (st.mode === 'm' ? e.d.slice(0, 7) === ym : e.d.slice(0, 4) === yy); };
+  var s = sums(scoped.filter(inP));
+  $('nl').textContent = nl.format(s.l);
+  $('ne').textContent = eur(s.c);
+  $('np').textContent = s.l > 0 ? np.format(s.p) : '–';
+
+  var allP = data.filter(inP);
+  if (st.filter === 'all' && st.mode !== 'a' && allP.length) {
+    $('split').innerHTML = ['camion', 'auto'].map(function (k) {
+      var x = sums(allP.filter(function (e) { return e.v === k; }));
+      return '<b>' + VEH[k] + ' ' + nl.format(x.l) + ' L, ' + eur(x.c) + '</b>';
+    }).join('  |  ');
+  } else { $('split').textContent = ''; }
+  $('cons').innerHTML = st.mode === 'a' ? '' : consHtml(ym, yy);
+
+  var box = $('list');
+  box.innerHTML = '';
+
+  if (st.mode === 'a') {
+    $('lh').textContent = 'Anno per anno';
+    var ys = {};
+    scoped.forEach(function (e) { ys[e.d.slice(0, 4)] = 1; });
+    if (st.filter !== 'auto') Object.keys(kms).forEach(function (k) { if (k.split('|')[1] === 'camion' && kms[k] > 0) ys[k.slice(0, 4)] = 1; });
+    var years = Object.keys(ys).sort().reverse();
+    if (!years.length) { box.innerHTML = '<p class="empty">Nessun rifornimento registrato.</p>'; return; }
+    years.forEach(function (yr) {
+      var x = sums(scoped.filter(function (e) { return e.d.slice(0, 4) === yr; }));
+      var sub = [];
+      if (st.filter !== 'auto') {
+        var kp = kmParts(yr);
+        if (kp) sub.push((st.filter === 'all' ? 'Camion: ' : '') + '<span class="kmv">' + kp.km + '</span>' + (kp.rest ? ' ' + kp.rest : ''));
+      }
+      if (x.l > 0) sub.push(np.format(x.p) + ' €/L medio');
+      box.appendChild(mrow(yr, x, sub, function () { st.y = +yr; st.mode = 'y'; render(); window.scrollTo(0, 0); }));
+    });
+    return;
+  }
+
+  if (st.mode === 'y') {
+    $('lh').textContent = 'Mese per mese';
+    MESI.forEach(function (name, m) {
+      var key = st.y + '-' + pad(m + 1);
+      var x = sums(scoped.filter(function (e) { return e.d.slice(0, 7) === key; }));
+      var sub = [], km = kms[key + '|camion'] || 0, tm = truckMonth(key);
+      if (st.filter !== 'auto' && km > 0) sub.push((st.filter === 'all' ? 'Camion: ' : '') + kmSub(km, tm.l, tm.c));
+      if (x.l > 0) sub.push(np.format(x.p) + ' €/L medio');
+      box.appendChild(mrow(name, x, sub, function () { st.m = m; st.mode = 'm'; render(); window.scrollTo(0, 0); }));
+    });
+    return;
+  }
+
+  $('lh').textContent = 'Rifornimenti di ' + MESI[st.m].toLowerCase();
+  var period = scoped.filter(inP);
+  if (!period.length) {
+    box.innerHTML = '<p class="empty">Nessun rifornimento in questo mese. Tocca “Inserimento dati” per aggiungere il primo.</p>';
+    return;
+  }
+  period.slice().sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : b.id - a.id; }).forEach(function (e) {
+    var who = VEH[e.v] + (e.n ? ' (' + esc(e.n) + ')' : '');
+    var where = e.s === 'Bandiera bianca' ? (e.w ? esc(e.w) : 'B.') : esc(e.s) + (e.g ? ' ' + esc(e.g) : '');
+    var r = document.createElement('div');
+    r.className = 'row';
+    r.innerHTML = '<span class="dot ' + e.v + '"></span><div class="info"><b>' + eur(e.l * e.p) + '</b><small>' +
+      fmtDate(e.d) + ' - ' + who + ' - ' + where + '</small><small><b>' + nl.format(e.l) + ' L</b> a ' + np.format(e.p) + ' €/L</small></div>';
+    if (st.armed === e.id) {
+      var q = document.createElement('div');
+      q.className = 'ask';
+      q.innerHTML = '<span>Eliminare?</span><div></div>';
+      var yes = document.createElement('button');
+      yes.type = 'button'; yes.className = 'del arm'; yes.textContent = 'S\u00ec';
+      yes.onclick = function () {
+        data = data.filter(function (x) { return x.id !== e.id; });
+        persist(); st.armed = null; st.menu = null; render();
+      };
+      var no = document.createElement('button');
+      no.type = 'button'; no.className = 'del'; no.textContent = 'No';
+      no.onclick = function () { st.armed = null; st.menu = null; render(); };
+      q.lastChild.appendChild(yes); q.lastChild.appendChild(no);
+      r.appendChild(q);
+    } else {
+      var act = document.createElement('div');
+      act.className = 'act';
+      var dots = document.createElement('button');
+      dots.type = 'button'; dots.className = 'dots'; dots.textContent = '\u22ee';
+      dots.setAttribute('aria-label', 'Azioni');
+      dots.onclick = function () { st.menu = st.menu === e.id ? null : e.id; render(); };
+      act.appendChild(dots);
+      if (st.menu === e.id) {
+        var mn = document.createElement('div');
+        mn.className = 'menu';
+        var ed = document.createElement('button');
+        ed.type = 'button'; ed.textContent = 'Modifica';
+        ed.onclick = function () { openEdit(e.id); };
+        var rm = document.createElement('button');
+        rm.type = 'button'; rm.className = 'rm'; rm.textContent = 'Elimina';
+        rm.onclick = function () { st.menu = null; st.armed = e.id; render(); };
+        mn.appendChild(ed); mn.appendChild(rm);
+        act.appendChild(mn);
+      }
+      r.appendChild(act);
+    }
+    box.appendChild(r);
+  });
+}
+
+function setEdit(id) {
+  st.edit = id;
+  var on = id !== null;
+  $('et').textContent = on ? 'Modifica rifornimento' : 'Inserimento dati';
+  $('eh').textContent = on ? 'Modifica rifornimento' : 'Nuovo rifornimento';
+  $('save').textContent = on ? 'Salva modifiche' : 'Salva rifornimento';
+  $('cancel').style.display = on ? '' : 'none';
+  $('kmcard').style.display = on ? 'none' : '';
+}
+function clearForm() {
+  $('l').value = ''; $('p').value = ''; $('na').value = ''; $('nd').value = ''; updTot();
+}
+function openEdit(id) {
+  var e = data.filter(function (x) { return x.id === id; })[0];
+  if (!e) return;
+  st.menu = null; st.armed = null;
+  st.fv = e.v; st.fs = e.s; st.fg = e.g || 'EdenRed';
+  setEdit(id);
+  $('d').value = e.d;
+  $('l').value = String(e.l).replace('.', ',');
+  $('p').value = (Math.round(e.l * e.p * 100) / 100).toFixed(2).replace('.', ',');
+  $('na').value = e.n || '';
+  $('nd').value = e.w || '';
+  $('msg').textContent = '';
+  updTot();
+  render();
+  show('entry');
+}
+function leaveEntry() {
+  if (st.edit !== null) { clearForm(); setEdit(null); $('msg').textContent = ''; }
+  show('home');
+}
+document.addEventListener('click', function (ev) {
+  if (st.menu !== null && !ev.target.closest('.act')) { st.menu = null; render(); }
+});
+
+function step(dir) {
+  if (st.mode === 'm') {
+    st.m += dir;
+    if (st.m < 0) { st.m = 11; st.y--; }
+    if (st.m > 11) { st.m = 0; st.y++; }
+  } else { st.y += dir; }
+  st.armed = null; st.menu = null; render();
+}
+$('prev').onclick = function () { step(-1); };
+$('next').onclick = function () { step(1); };
+
+function updTot() {
+  var l = num($('l').value), t = num($('p').value);
+  $('tot').textContent = 'Prezzo al litro: ' + (l > 0 && t > 0 ? np.format(t / l) + ' €' : '–');
+}
+$('l').oninput = updTot;
+$('p').oninput = updTot;
+
+function loadKm() {
+  $('kc').value = kms[$('km').value + '|camion'] || '';
+}
+$('km').onchange = loadKm;
+$('km').oninput = loadKm;
+
+$('go').onclick = function () {
+  setEdit(null);
+  $('d').value = today();
+  $('msg').textContent = '';
+  $('km').value = today().slice(0, 7);
+  loadKm();
+  render();
+  show('entry');
+};
+$('back').onclick = leaveEntry;
+$('cancel').onclick = leaveEntry;
+
+$('save').onclick = function () {
+  var l = num($('l').value), t = num($('p').value), p = t / l, d = $('d').value, msg = $('msg');
+  if (!d) { msg.className = 'msg err'; msg.textContent = 'Inserisci la data.'; return; }
+  if (!(l > 0)) { msg.className = 'msg err'; msg.textContent = 'Inserisci i litri, per esempio 120,5.'; return; }
+  if (!(t > 0)) { msg.className = 'msg err'; msg.textContent = 'Inserisci l’importo pagato, per esempio 215,40.'; return; }
+  if (p > 10) { msg.className = 'msg err'; msg.textContent = 'Controlla litri e importo: il prezzo al litro risulta troppo alto.'; return; }
+  var rec = { id: Date.now(), d: d, v: st.fv, s: st.fs, l: l, p: p };
+  var n = st.fv === 'auto' ? $('na').value.trim() : '';
+  var w = st.fs === 'Bandiera bianca' ? $('nd').value.trim() : '';
+  if (n) rec.n = n;
+  if (w) rec.w = w;
+  if (st.fs === 'Esso') rec.g = st.fg;
+  if (st.edit !== null) {
+    rec.id = st.edit;
+    data = data.map(function (x) { return x.id === st.edit ? rec : x; });
+  } else { data.push(rec); }
+  persist();
+  st.y = +d.slice(0, 4); st.m = +d.slice(5, 7) - 1; st.mode = 'm'; st.armed = null; st.menu = null;
+  $('l').value = ''; $('p').value = ''; $('na').value = ''; $('nd').value = ''; updTot();
+  msg.className = 'msg'; msg.textContent = '';
+  setEdit(null);
+  show('home');
+  render();
+};
+
+$('savekm').onclick = function () {
+  var ym = $('km').value;
+  if (!ym) return;
+  var n = kmNum($('kc').value), k = ym + '|camion';
+  if (n > 0) { kms[k] = n; } else { delete kms[k]; }
+  persistKm();
+  st.y = +ym.slice(0, 4); st.m = +ym.slice(5, 7) - 1; st.mode = 'm';
+  show('home');
+  render();
+};
+
+// ---------- Impostazioni, resoconto, stampa, backup ----------
+var FL = { all: 'Camion e auto', camion: 'Camion', auto: 'Auto' };
+function stLabel(e) {
+  if (e.s === 'Esso') return 'Esso ' + (e.g || 'non indicato');
+  if (e.s === 'Bandiera bianca') return (e.w || '').trim() || 'Bandiera bianca';
+  return e.s;
+}
+function stations(list) {
+  var m = {}, out = [];
+  list.forEach(function (e) {
+    var lb = stLabel(e), k = lb.toLowerCase();
+    if (!m[k]) { m[k] = { lb: lb, l: 0, c: 0 }; out.push(m[k]); }
+    m[k].l += e.l; m[k].c += e.l * e.p;
+  });
+  return out.sort(function (a, b) { return b.c - a.c; });
+}
+function scope() {
+  var ym = st.y + '-' + pad(st.m + 1), yy = String(st.y);
+  return data.filter(function (e) {
+    if (st.filter !== 'all' && e.v !== st.filter) return false;
+    return st.mode === 'a' || (st.mode === 'm' ? e.d.slice(0, 7) === ym : e.d.slice(0, 4) === yy);
+  });
+}
+function perLabel() { return st.mode === 'm' ? MESI[st.m] + ' ' + st.y : st.mode === 'y' ? 'Anno ' + st.y : 'Tutti gli anni'; }
+function ctl(el, redraw) {
+  el.innerHTML = '<div class="seg"></div><div class="nav"><button type="button" aria-label="Precedente">\u2039</button><strong></strong><button type="button" aria-label="Successivo">\u203a</button></div><div class="seg small"></div>';
+  var k = el.children;
+  seg(k[0], [['all', 'Tutti'], ['camion', 'Camion'], ['auto', 'Auto']], st.filter, function (v) { st.filter = v; render(); redraw(); });
+  seg(k[2], [['m', 'Mese'], ['y', 'Anno'], ['a', 'Tutti gli anni']], st.mode, function (v) { st.mode = v; render(); redraw(); });
+  k[1].style.display = st.mode === 'a' ? 'none' : '';
+  k[1].children[1].textContent = perLabel();
+  k[1].children[0].onclick = function () { step(-1); redraw(); };
+  k[1].children[2].onclick = function () { step(1); redraw(); };
+}
+function tbl(head, rows, right) {
+  var cl = function (i) { return right.indexOf(i) >= 0 ? ' class="r"' : ''; };
+  var h = '<table class="pt"><thead><tr>' + head.map(function (t, i) { return '<th' + cl(i) + '>' + t + '</th>'; }).join('') + '</tr></thead><tbody>';
+  rows.forEach(function (r) {
+    h += '<tr' + (r.tot ? ' class="tt"' : '') + '>' + r.c.map(function (t, i) { return '<td' + cl(i) + '>' + t + '</td>'; }).join('') + '</tr>';
+  });
+  return h + '</tbody></table>';
+}
+function stTable(list) {
+  var t = sums(list);
+  var rows = stations(list).map(function (s) { return { c: [esc(s.lb), nl.format(s.l), eur(s.c), s.l > 0 ? np.format(s.c / s.l) : '\u2013'] }; });
+  rows.push({ tot: 1, c: ['Totale', nl.format(t.l), eur(t.c), t.l > 0 ? np.format(t.p) : '\u2013'] });
+  return tbl(['Distributore', 'Litri', 'Spesa', '\u20ac/L medio'], rows, [1, 2, 3]);
+}
+function drawRep() {
+  ctl($('rctl'), drawRep);
+  var l = scope();
+  $('rbody').innerHTML = l.length ? '<h2>' + perLabel() + ' - ' + FL[st.filter] + '</h2>' + stTable(l) : '<p class="empty">Nessun rifornimento nel periodo.</p>';
+}
+function drawPrt() {
+  ctl($('pctl'), drawPrt);
+  var l = scope(), t = sums(l), b = $('pbody');
+  if (!l.length) { b.className = 'card'; b.innerHTML = '<p class="empty">Nessun rifornimento nel periodo.</p>'; return; }
+  var h = '<h2>Diario gasolio - ' + perLabel() + ' - ' + FL[st.filter] + '</h2>', km = '';
+  if (st.mode === 'm') {
+    var rows = l.slice().sort(function (a, c) { return a.d < c.d ? -1 : a.d > c.d ? 1 : a.id - c.id; }).map(function (e) {
+      return { c: [fmtDate(e.d), VEH[e.v], esc(stLabel(e)), nl.format(e.l), np.format(e.p), eur(e.l * e.p)] };
+    });
+    rows.push({ tot: 1, c: ['Totale', '', '', nl.format(t.l), np.format(t.p), eur(t.c)] });
+    h += tbl(['Data', 'Mezzo', 'Distributore', 'Litri', '\u20ac/L', 'Importo'], rows, [3, 4, 5]);
+    var kt = st.filter === 'auto' ? '' : kmText(st.y + '-' + pad(st.m + 1));
+    if (kt) km = '<p>Km camion del mese: <b>' + kt + '</b></p>';
+  } else {
+    var keys = {};
+    l.forEach(function (e) { keys[st.mode === 'y' ? e.d.slice(0, 7) : e.d.slice(0, 4)] = 1; });
+    var r2 = Object.keys(keys).sort().map(function (k) {
+      var x = sums(l.filter(function (e) { return e.d.indexOf(k) === 0; }));
+      return { c: [st.mode === 'y' ? MESI[+k.slice(5) - 1] : k, nl.format(x.l), eur(x.c), np.format(x.p), st.filter === 'auto' ? '' : kmText(k)] };
+    });
+    r2.push({ tot: 1, c: ['Totale', nl.format(t.l), eur(t.c), np.format(t.p), st.filter === 'auto' ? '' : kmText(st.mode === 'y' ? String(st.y) : '')] });
+    h += tbl([st.mode === 'y' ? 'Mese' : 'Anno', 'Litri', 'Spesa', '\u20ac/L medio', 'Km camion'], r2, [1, 2, 3]);
+  }
+  b.className = 'card ' + (st.mode === 'm' ? 'pm' : 'py');
+  b.innerHTML = h + km + '<h2>Per distributore</h2>' + stTable(l);
+}
+$('pbtn').onclick = function () { try { window.print(); } catch (e) {} };
+
+// backup
+var BKKEY = 'gasolio-bk', cp = null;
+function bkDate() {
+  var d = null;
+  try { d = localStorage.getItem(BKKEY); } catch (e) {}
+  $('bkd').textContent = d ? 'Ultima copia creata: ' + fmtDate(d) : 'Nessuna copia creata finora.';
+}
+$('bkcopy').onclick = function () {
+  var txt = JSON.stringify({ v: 1, data: data, kms: kms }), m = $('bkm');
+  $('bt').value = txt; $('bt').select();
+  var ok = function () {
+    m.className = 'msg'; m.textContent = 'Copiato. Incollalo in un messaggio WhatsApp a te stesso.';
+    try { localStorage.setItem(BKKEY, today()); } catch (e) {}
+    bkDate();
+  };
+  var ko = function () { m.className = 'msg err'; m.textContent = 'Copia non riuscita: tieni premuto sulla casella e scegli Copia.'; };
+  try { navigator.clipboard.writeText(txt).then(ok, ko); } catch (e) { ko(); }
+};
+function valid(o) {
+  return o && Array.isArray(o.data) && o.kms && typeof o.kms === 'object' && o.data.every(function (e) {
+    return e && e.id && /^\d{4}-\d{2}-\d{2}$/.test(e.d) && VEH[e.v] && e.l > 0 && e.p > 0;
+  });
+}
+function done(t) {
+  $('rt').value = ''; $('rsc').innerHTML = '';
+  $('rsm').className = 'msg'; $('rsm').textContent = t;
+  render();
+}
+$('rsb').onclick = function () {
+  var m = $('rsm'), o;
+  m.className = 'msg err'; $('rsc').innerHTML = '';
+  try { o = JSON.parse($('rt').value.trim()); } catch (e) { o = null; }
+  if (!valid(o)) { m.textContent = 'Testo non valido o incompleto: non \u00e8 stato cambiato niente.'; return; }
+  cp = o; m.className = 'msg'; m.textContent = '';
+  $('rsc').innerHTML = '<p>Nella copia: <b>' + o.data.length + '</b> rifornimenti. Sul telefono: <b>' + data.length + '</b>.</p><div class="seg"><button type="button" id="bu" class="bl">Unisci</button><button type="button" id="bs" class="bd">Sostituisci</button><button type="button" id="bn">Annulla</button></div>';
+  $('bu').onclick = askMerge;
+  $('bs').onclick = askReplace;
+  $('bn').onclick = function () { $('rsc').innerHTML = ''; };
+};
+function askReplace() {
+  $('rsc').innerHTML = '<p class="warn">I ' + data.length + ' rifornimenti sul telefono verranno cancellati e sostituiti con i ' + cp.data.length + ' della copia. Confermi?</p><div class="seg"><button type="button" id="cy" class="bd" style="margin-left:0">S\u00ec, sostituisci</button><button type="button" id="cn">No</button></div>';
+  $('cy').onclick = function () { data = cp.data; kms = cp.kms; persist(); persistKm(); done('Dati sostituiti con la copia.'); };
+  $('cn').onclick = function () { $('rsc').innerHTML = ''; };
+}
+function askMerge() {
+  var have = {};
+  data.forEach(function (e) { have[e.id] = 1; });
+  var add = cp.data.filter(function (e) { return !have[e.id]; });
+  var skip = cp.data.length - add.length;
+  var conf = Object.keys(cp.kms).filter(function (k) { return kms[k] > 0 && cp.kms[k] > 0 && kms[k] !== cp.kms[k]; });
+  var h = '<p>Aggiungo <b>' + add.length + '</b> rifornimenti' + (skip ? ' e ne ignoro <b>' + skip + '</b> gi\u00e0 presenti' : '') + '. Totale: <b>' + (data.length + add.length) + '</b>.</p>';
+  if (conf.length) {
+    h += '<p>Km diversi in questi mesi: scegli quelli giusti.</p><div class="seg"><button type="button" id="ka1">Tutti della copia</button><button type="button" id="ka2">Tutti del telefono</button></div>';
+    conf.forEach(function (k, i) { h += '<div class="kc"><b>' + MESI[+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4) + '</b><div class="seg small" id="kc' + i + '"></div></div>'; });
+  }
+  h += '<div class="seg" style="margin-top:12px"><button type="button" id="mg" class="bl">Conferma unione</button><button type="button" id="mn">Annulla</button></div><p class="msg err" id="mgm"></p>';
+  $('rsc').innerHTML = h;
+  var pick = {};
+  function drawK(i) {
+    var k = conf[i];
+    seg($('kc' + i), [['c', 'Copia: ' + nl.format(cp.kms[k])], ['t', 'Telefono: ' + nl.format(kms[k])]], pick[k], function (v) { pick[k] = v; drawK(i); });
+  }
+  conf.forEach(function (k, i) { drawK(i); });
+  if (conf.length) {
+    $('ka1').onclick = function () { conf.forEach(function (k, i) { pick[k] = 'c'; drawK(i); }); };
+    $('ka2').onclick = function () { conf.forEach(function (k, i) { pick[k] = 't'; drawK(i); }); };
+  }
+  $('mn').onclick = function () { $('rsc').innerHTML = ''; };
+  $('mg').onclick = function () {
+    if (conf.some(function (k) { return !pick[k]; })) { $('mgm').textContent = 'Scegli i chilometri di ogni mese in elenco.'; return; }
+    data = data.concat(add);
+    Object.keys(cp.kms).forEach(function (k) {
+      if (!(kms[k] > 0) || pick[k] === 'c') kms[k] = cp.kms[k];
+    });
+    persist(); persistKm();
+    done('Dati uniti: aggiunti ' + add.length + ' rifornimenti.');
+  };
+}
+
+// navigazione dell'ingranaggio
+$('gb').onclick = function () { show('gear'); };
+$('gx').onclick = function () { show('home'); };
+$('g1').onclick = function () { bkDate(); show('bk'); };
+$('g2').onclick = function () { drawRep(); show('rep'); };
+$('g3').onclick = function () { drawPrt(); show('prt'); };
+['bkb', 'repb', 'prtb'].forEach(function (id) { $(id).onclick = function () { show('gear'); }; });
+
+render();
+try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {}
+</script>
+</body>
+</html>
