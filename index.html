@@ -212,8 +212,10 @@ textarea{width:100%;margin-top:10px;border:2px solid var(--line);border-radius:1
   <div class="head noprint"><h1>Stampa / PDF</h1><button class="back" id="prtb">‹ Indietro</button></div>
   <div class="card noprint">
     <div id="pctl"></div>
-    <button class="save" id="pbtn" type="button">Stampa</button>
-    <p class="note">Nella finestra di stampa scegli “Salva come PDF” come destinazione.</p>
+    <button class="save" id="pdfb" type="button">Salva PDF</button>
+    <button class="back" id="pbtn" type="button" style="width:100%;margin-top:10px">Stampa</button>
+    <p class="msg" id="pm" role="status"></p>
+    <p class="note">Il PDF viene scaricato sul telefono. Con Stampa scegli “Salva come PDF”.</p>
   </div>
   <div class="card" id="pbody"></div>
 </section>
@@ -654,6 +656,118 @@ function drawPrt() {
   b.innerHTML = h + km + '<h2>Per distributore</h2>' + stTable(l);
 }
 $('pbtn').onclick = function () { try { window.print(); } catch (e) {} };
+
+
+// ---------- PDF ----------
+var PW = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+function pdfBuild(bl, land) {
+  var W = land ? 842 : 595, H = land ? 595 : 842, M = 36, U = W - 2 * M, pages = [], cur, y, first = true;
+  function enc(s) { return String(s).replace(/\u00a0/g, ' ').replace(/\u20ac/g, '\x80').replace(/[^\x00-\xff]/g, '?').replace(/([\\()])/g, '\\$1'); }
+  function wd(s, z, b) {
+    var t = 0;
+    String(s).replace(/\u00a0/g, ' ').split('').forEach(function (ch) { var c = ch.charCodeAt(0); t += (c >= 32 && c <= 126 ? PW[c - 32] : 556); });
+    return t * z / 1000 * (b ? 1.05 : 1);
+  }
+  function fit(s, mw, z, b) {
+    s = String(s).replace(/\u00a0/g, ' ');
+    if (wd(s, z, b) <= mw) return s;
+    while (s.length > 1 && wd(s + '.', z, b) > mw) s = s.slice(0, -1);
+    return s + '.';
+  }
+  function np() { cur = []; pages.push(cur); y = H - M; }
+  function tx(s, x, yy, z, b) { cur.push('BT /F' + (b ? 2 : 1) + ' ' + z + ' Tf ' + x.toFixed(1) + ' ' + yy.toFixed(1) + ' Td (' + enc(s) + ') Tj ET'); }
+  function ln(yy, w, g) { cur.push((g || 0) + ' G ' + w + ' w ' + M + ' ' + yy.toFixed(1) + ' m ' + (W - M) + ' ' + yy.toFixed(1) + ' l S'); }
+  np();
+  bl.forEach(function (b) {
+    if (b.t === 'h' || b.t === 'p') {
+      var z = b.t === 'p' ? 11 : first ? 16 : 13, gap = b.t === 'h' ? 10 : 6;
+      if (b.t === 'h') first = false;
+      if (y - z - gap < M + 20) np();
+      y -= z + gap / 2;
+      tx(fit(b.s, U, z, b.t === 'h'), M, y, z, b.t === 'h');
+      y -= gap / 2;
+      return;
+    }
+    var n = b.rows[0].c.length, zz = 10, rh = 17, pd = 6, cw = [], c, head = b.rows[0];
+    for (c = 0; c < n; c++) {
+      var m = 0;
+      b.rows.forEach(function (r) { m = Math.max(m, wd(r.c[c], zz, r.head || r.tot) + 2 * pd); });
+      cw.push(m);
+    }
+    var T = cw.reduce(function (a, v) { return a + v; }, 0);
+    if (T < U) { var ex = (U - T) / n; cw = cw.map(function (v) { return v + ex; }); }
+    else { cw = cw.map(function (v) { return v * U / T; }); }
+    var row = function (r) {
+      var x = M, bd = r.head || r.tot;
+      y -= rh;
+      if (r.tot) ln(y + rh, 1.2);
+      for (var k = 0; k < n; k++) {
+        var s = fit(r.c[k], cw[k] - 2 * pd, zz, bd), isR = b.right.indexOf(k) >= 0;
+        tx(s, isR ? x + cw[k] - pd - wd(s, zz, bd) : x + pd, y + 5, zz, bd);
+        x += cw[k];
+      }
+      ln(y, r.head ? 1 : 0.5, r.head ? 0 : 0.7);
+    };
+    if (y - rh * 3 < M + 20) np();
+    b.rows.forEach(function (r) {
+      if (!r.head && y - rh < M + 20) { np(); row(head); }
+      row(r);
+    });
+    y -= 8;
+  });
+  var out = '%PDF-1.4\n', offs = [];
+  function add(body) { offs.push(out.length); out += offs.length + ' 0 obj\n' + body + '\nendobj\n'; }
+  add('<< /Type /Catalog /Pages 2 0 R >>');
+  add('<< /Type /Pages /Kids [' + pages.map(function (p, i) { return (6 + 2 * i) + ' 0 R'; }).join(' ') + '] /Count ' + pages.length + ' >>');
+  add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  pages.forEach(function (p, i) {
+    var cs = p.join('\n') + '\nBT /F1 8 Tf ' + M + ' 20 Td (Diario gasolio - pagina ' + (i + 1) + ' di ' + pages.length + ') Tj ET';
+    add('<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream');
+    add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + W + ' ' + H + '] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ' + (5 + 2 * i) + ' 0 R >>');
+  });
+  var xo = out.length;
+  out += 'xref\n0 ' + (offs.length + 1) + '\n0000000000 65535 f \n' + offs.map(function (o) { return ('0000000000' + o).slice(-10) + ' 00000 n \n'; }).join('');
+  out += 'trailer\n<< /Size ' + (offs.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xo + '\n%%EOF';
+  var u = new Uint8Array(out.length);
+  for (var i = 0; i < out.length; i++) u[i] = out.charCodeAt(i) & 255;
+  return u;
+}
+
+function pdfBlocks() {
+  var bl = [];
+  Array.prototype.forEach.call($('pbody').children, function (el) {
+    if (el.tagName === 'H2') bl.push({ t: 'h', s: el.textContent });
+    else if (el.tagName === 'P') bl.push({ t: 'p', s: el.textContent });
+    else if (el.tagName === 'TABLE') {
+      var rows = [], right = [];
+      Array.prototype.forEach.call(el.rows, function (tr, ri) {
+        var cells = Array.prototype.map.call(tr.cells, function (c, ci) {
+          if (ri === 0 && c.className === 'r') right.push(ci);
+          return c.textContent;
+        });
+        rows.push({ c: cells, head: ri === 0, tot: tr.className === 'tt' });
+      });
+      bl.push({ t: 'tb', rows: rows, right: right });
+    }
+  });
+  return bl;
+}
+function savePdf() {
+  var m = $('pm');
+  if (!scope().length) { m.className = 'msg err'; m.textContent = 'Nessun rifornimento nel periodo scelto.'; return; }
+  try {
+    drawPrt();
+    var u = pdfBuild(pdfBlocks(), st.mode === 'm');
+    var name = 'diario-gasolio-' + (st.mode === 'm' ? st.y + '-' + pad(st.m + 1) : st.mode === 'y' ? st.y : 'tutti-gli-anni') + (st.filter === 'all' ? '' : '-' + st.filter) + '.pdf';
+    var a = document.createElement('a'), url = URL.createObjectURL(new Blob([u], { type: 'application/pdf' }));
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 20000);
+    m.className = 'msg'; m.textContent = 'PDF creato: ' + name + '. Controlla le notifiche o la cartella Download.';
+  } catch (e) { m.className = 'msg err'; m.textContent = 'Non sono riuscito a creare il PDF.'; }
+}
+$('pdfb').onclick = savePdf;
 
 // backup
 var BKKEY = 'gasolio-bk', cp = null;
